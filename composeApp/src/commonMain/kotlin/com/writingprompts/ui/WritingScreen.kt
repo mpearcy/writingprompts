@@ -81,8 +81,52 @@ fun WritingScreen(viewModel: AppViewModel) {
                 .fillMaxSize()
                 .systemBarsPadding()
                 .padding(24.dp)
-                .verticalScroll(rememberScrollState())
         ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                if (state.currentPrompt != null) {
+                    Text(
+                        text = state.currentPrompt!!.title,
+                        color = Color.White.copy(alpha = 0.8f),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp
+                    )
+                } else {
+                    Text(
+                        text = "No prompts yet. Syncing...",
+                        color = Color.White.copy(alpha = 0.4f),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 16.sp
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+                HorizontalDivider(color = Color.White.copy(alpha = 0.15f))
+                Spacer(Modifier.height(16.dp))
+
+                BasicTextField(
+                    value = state.storyTextFieldValue,
+                    onValueChange = { viewModel.onTextChanged(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .focusRequester(focusRequester),
+                    textStyle = TextStyle(
+                        color = Color.White,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp
+                    ),
+                    cursorBrush = SolidColor(Color.White)
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -108,45 +152,6 @@ fun WritingScreen(viewModel: AppViewModel) {
                     ) { viewModel.toggleHelp() }
                 )
             }
-
-            Spacer(Modifier.height(24.dp))
-
-            if (state.currentPrompt != null) {
-                Text(
-                    text = state.currentPrompt!!.title,
-                    color = Color.White.copy(alpha = 0.8f),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp
-                )
-            } else {
-                Text(
-                    text = "No prompts yet. Syncing...",
-                    color = Color.White.copy(alpha = 0.4f),
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 16.sp
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-            HorizontalDivider(color = Color.White.copy(alpha = 0.15f))
-            Spacer(Modifier.height(16.dp))
-
-            BasicTextField(
-                value = state.storyTextFieldValue,
-                onValueChange = { viewModel.onTextChanged(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .focusRequester(focusRequester),
-                textStyle = TextStyle(
-                    color = Color.White,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp
-                ),
-                cursorBrush = SolidColor(Color.White)
-            )
         }
 
         if (state.showHelp) {
