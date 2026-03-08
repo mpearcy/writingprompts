@@ -79,6 +79,7 @@ fun WritingScreen(viewModel: AppViewModel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .systemBarsPadding()
                 .padding(24.dp)
                 .verticalScroll(rememberScrollState())
         ) {
