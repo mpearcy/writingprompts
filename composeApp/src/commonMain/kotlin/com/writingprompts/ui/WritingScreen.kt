@@ -132,7 +132,7 @@ fun WritingScreen(viewModel: AppViewModel) {
             Spacer(Modifier.height(16.dp))
 
             BasicTextField(
-                value = state.storyText,
+                value = state.storyTextFieldValue,
                 onValueChange = { viewModel.onTextChanged(it) },
                 modifier = Modifier
                     .fillMaxWidth()

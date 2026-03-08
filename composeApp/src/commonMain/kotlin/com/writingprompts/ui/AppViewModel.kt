@@ -1,5 +1,7 @@
 package com.writingprompts.ui
 
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.writingprompts.data.*
 import com.writingprompts.db.Prompts
 import com.writingprompts.db.WritingPromptsDb
@@ -10,7 +12,7 @@ enum class BrowseMode { ACTIVE, COMPLETED }
 
 data class AppUiState(
     val currentPrompt: Prompts? = null,
-    val storyText: String = "",
+    val storyTextFieldValue: TextFieldValue = TextFieldValue(""),
     val promptIndex: Int = 0,
     val promptCount: Int = 0,
     val browseMode: BrowseMode = BrowseMode.ACTIVE,
@@ -33,10 +35,14 @@ class AppViewModel(
     private var activePrompts = listOf<Prompts>()
     private var completedPrompts = listOf<Prompts>()
     private var autoSaveJob: Job? = null
+    private var restoredLastPrompt = false
 
     fun init() {
         promptRepo.getActivePrompts().onEach { prompts ->
             activePrompts = prompts
+            if (!restoredLastPrompt && prompts.isNotEmpty()) {
+                restoreLastPrompt(prompts)
+            }
             if (_state.value.browseMode == BrowseMode.ACTIVE) {
                 updateCurrentPrompt()
             }
@@ -49,20 +55,19 @@ class AppViewModel(
             }
         }.launchIn(scope)
 
-        scope.launch {
-            val appState = queries.getAppState().executeAsOneOrNull()
-            if (appState?.last_prompt_id != null) {
-                val prompts = activePrompts.ifEmpty { completedPrompts }
-                val idx = prompts.indexOfFirst { it.id == appState.last_prompt_id }
-                if (idx >= 0) {
-                    _state.update { it.copy(promptIndex = idx) }
-                }
-            }
-            updateCurrentPrompt()
-        }
-
         syncManager.startPeriodicSync(scope)
         scope.launch { syncManager.syncNow() }
+    }
+
+    private fun restoreLastPrompt(prompts: List<Prompts>) {
+        restoredLastPrompt = true
+        val appState = queries.getAppState().executeAsOneOrNull()
+        if (appState?.last_prompt_id != null) {
+            val idx = prompts.indexOfFirst { it.id == appState.last_prompt_id }
+            if (idx >= 0) {
+                _state.update { it.copy(promptIndex = idx) }
+            }
+        }
     }
 
     private fun currentList(): List<Prompts> =
@@ -78,7 +83,8 @@ class AppViewModel(
             queries.updateLastPrompt(prompt.id)
             scope.launch {
                 storyRepo.getStoryForPrompt(prompt.id).first().let { story ->
-                    _state.update { it.copy(storyText = story?.content ?: "") }
+                    val text = story?.content ?: ""
+                    _state.update { it.copy(storyTextFieldValue = TextFieldValue(text, TextRange(text.length))) }
                 }
             }
         }
@@ -100,13 +106,13 @@ class AppViewModel(
         updateCurrentPrompt()
     }
 
-    fun onTextChanged(text: String) {
-        _state.update { it.copy(storyText = text) }
+    fun onTextChanged(value: TextFieldValue) {
+        _state.update { it.copy(storyTextFieldValue = value) }
         val prompt = _state.value.currentPrompt ?: return
         autoSaveJob?.cancel()
         autoSaveJob = scope.launch {
             delay(500)
-            storyRepo.saveStory(prompt.id, text)
+            storyRepo.saveStory(prompt.id, value.text)
         }
     }
 
