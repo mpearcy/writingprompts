@@ -87,7 +87,7 @@ compose.desktop {
 tasks.register<Sync>("installDistributable") {
     dependsOn("createDistributable")
     from("${buildDir}/compose/binaries/main/app/WritingPrompts")
-    into("C:/writingprompts/install")
+    into("C:/projects/writingprompts/install")
 }
 
 sqldelight {
