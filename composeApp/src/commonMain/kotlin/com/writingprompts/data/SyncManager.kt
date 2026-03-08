@@ -24,12 +24,17 @@ class SyncManager(
 
     suspend fun syncNow() {
         try {
+            println("WritingPrompts: Starting sync...")
             val listing = redditClient.fetchWritingPrompts()
-            promptRepo.insertPrompts(listing.data.children.map { it.data })
+            val posts = listing.data.children.map { it.data }
+            println("WritingPrompts: Fetched ${posts.size} posts from Reddit")
+            promptRepo.insertPrompts(posts)
             promptRepo.pruneOld()
             queries.updateLastSync(Clock.System.now().epochSeconds)
+            println("WritingPrompts: Sync complete")
         } catch (e: Exception) {
-            // Silent fail — offline or Reddit down. Cached prompts still work.
+            println("WritingPrompts: Sync failed - ${e::class.simpleName}: ${e.message}")
+            e.printStackTrace()
         }
     }
 
