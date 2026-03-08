@@ -1,25 +1,26 @@
 package com.writingprompts
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.runtime.*
+import com.writingprompts.db.DriverFactory
+import com.writingprompts.db.WritingPromptsDb
+import com.writingprompts.ui.AppViewModel
+import com.writingprompts.ui.WritingScreen
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 @Composable
-fun App() {
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color.Black),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "WritingPrompts",
-            color = Color.White,
-            fontFamily = FontFamily.Monospace
-        )
+fun App(driverFactory: DriverFactory) {
+    val viewModel = remember {
+        val driver = driverFactory.createDriver()
+        val db = WritingPromptsDb(driver)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        AppViewModel(db, scope).also { it.init() }
     }
+
+    DisposableEffect(Unit) {
+        onDispose { viewModel.cleanup() }
+    }
+
+    WritingScreen(viewModel)
 }
