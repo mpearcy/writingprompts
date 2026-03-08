@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#000000"/>
+  <g transform="translate(256,256) rotate(-45) translate(-256,-256)">
+    <!-- Quill shaft -->
+    <path d="M 340 120 Q 300 200 240 300 Q 220 340 200 380 L 180 400 L 170 390 Q 190 350 210 300 Q 250 200 280 140 Z"
+          fill="#FFFFFF" opacity="0.95"/>
+    <!-- Quill feather - right vane -->
+    <path d="M 340 120 Q 380 100 400 70 Q 370 90 350 80 Q 390 50 410 30 Q 360 60 340 55 Q 370 30 380 15 Q 340 40 320 50 Q 300 70 310 100 Z"
+          fill="#FFFFFF" opacity="0.9"/>
+    <!-- Quill feather - left vane -->
+    <path d="M 340 120 Q 330 90 350 60 Q 310 80 300 70 Q 310 40 300 20 Q 280 50 275 45 Q 270 70 280 100 Q 290 110 310 100 Z"
+          fill="#FFFFFF" opacity="0.8"/>
+    <!-- Quill nib -->
+    <path d="M 180 400 L 160 430 L 155 425 L 170 390 Z"
+          fill="#FFFFFF" opacity="0.95"/>
+    <!-- Ink dot -->
+    <circle cx="155" cy="435" r="6" fill="#FFFFFF" opacity="0.7"/>
+  </g>
+</svg>

@@ -66,6 +66,9 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "WritingPrompts"
             packageVersion = "1.0.0"
+            val iconsRoot = project.file("src/desktopMain/resources")
+            windows { iconFile.set(iconsRoot.resolve("icon.png")) }
+            linux { iconFile.set(iconsRoot.resolve("icon_512.png")) }
         }
     }
 }
