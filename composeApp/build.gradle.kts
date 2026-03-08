@@ -74,6 +74,7 @@ sqldelight {
     databases {
         create("WritingPromptsDb") {
             packageName.set("com.writingprompts.db")
+            dialect(libs.sqldelight.dialect)
         }
     }
 }
