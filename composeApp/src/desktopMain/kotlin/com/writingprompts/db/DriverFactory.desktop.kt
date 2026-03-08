@@ -8,9 +8,12 @@ actual class DriverFactory {
     actual fun createDriver(): SqlDriver {
         val dbDir = File(System.getProperty("user.home"), ".writingprompts")
         dbDir.mkdirs()
-        val dbPath = File(dbDir, "writingprompts.db").absolutePath
-        val driver = JdbcSqliteDriver("jdbc:sqlite:$dbPath")
-        WritingPromptsDb.Schema.create(driver)
+        val dbFile = File(dbDir, "writingprompts.db")
+        val dbExists = dbFile.exists()
+        val driver = JdbcSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")
+        if (!dbExists) {
+            WritingPromptsDb.Schema.create(driver)
+        }
         return driver
     }
 }
